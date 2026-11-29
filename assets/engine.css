@@ -1997,28 +1997,20 @@ body.dark .hw-name {
 
 .ph .frame {
    position: relative;
-   aspect-ratio: 3 / 4.2;
-   padding: 7px;
+   aspect-ratio: 727 / 1024;
+   padding: 0;
 }
 
 .ph .frame::before {
-   content: "";
-   position: absolute;
-   inset: 0;
-   background: var(--hi);
-   -webkit-mask: var(--arch) center / 100% 100% no-repeat;
-   mask: var(--arch) center / 100% 100% no-repeat;
-   filter: drop-shadow(0 2px 3px var(--lo));
+   content: none;
 }
 
 .ph img {
    position: relative;
    width: 100%;
    height: 100%;
-   object-fit: cover;
-   object-position: 50% 18%;
-   -webkit-mask: var(--arch) center / 100% 100% no-repeat;
-   mask: var(--arch) center / 100% 100% no-repeat;
+   object-fit: contain;
+   filter: drop-shadow(0 8px 18px rgba(40, 28, 12, 0.22));
 }
 
 .ph figcaption {
