@@ -802,8 +802,8 @@
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = `${ROOT}layouts/${id}.css?v=24`;
     document.head.appendChild(css);
-    if (id === "keepsake") await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/names-hand.js?v=11`; s.onload = s.onerror = ok; document.head.appendChild(s); });
-    await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=14`; s.onload = s.onerror = ok; document.head.appendChild(s); });
+    if (id === "keepsake") await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/names-hand.js?v=10`; s.onload = s.onerror = ok; document.head.appendChild(s); });
+    await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=13`; s.onload = s.onerror = ok; document.head.appendChild(s); });
     document.body.classList.add(`layout-${id}`);
     return window.SaathLayouts?.[id] || null;
   }
@@ -1413,7 +1413,7 @@
         ${logoMark("so-logo")}
         <p class="so-names" lang="${lang}">${names}</p>
         <div class="so-dl-wrap">
-          <a class="btn so-dl" href="/assets/Akshay-and-Pratiksha-Invitation-card.pdf" download="Akshay and Pratiksha Invitation card.pdf" target="_blank" rel="noopener" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></a>
+          <a class="btn so-dl" href="/assets/Akshay-and-Pratiksha-Invitation-card.pdf" download="Akshay and Pratiksha Invitation card.pdf" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></a>
         </div>
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
@@ -1965,9 +1965,8 @@
   }
   function toggleSound() {
     const a = $("#music");
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (a.paused) { a.play().then(() => { if (!isIOS) fade(a, 0.7, 800); }).catch(() => { }); setSound(true); }
-    else { if (isIOS) a.pause(); else fade(a, 0, 500); setSound(false); }
+    if (a.paused) { a.play().then(() => fade(a, 0.7, 800)).catch(() => { }); setSound(true); }
+    else { fade(a, 0, 500); setSound(false); }
   }
   document.addEventListener("visibilitychange", () => {
     const a = $("#music");

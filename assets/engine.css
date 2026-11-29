@@ -58,7 +58,6 @@ body.dark {
 html {
    -webkit-text-size-adjust: 100%;
    scroll-behavior: smooth;
-   overflow-x: clip;
 }
 
 body {
@@ -68,15 +67,9 @@ body {
    font: 400 18px/1.55 var(--serif);
    -webkit-font-smoothing: antialiased;
    overflow-x: hidden;
-   overflow-x: clip;
    -webkit-touch-callout: none;
    -webkit-user-select: none;
    user-select: none;
-}
-
-a, button {
-   touch-action: manipulation;
-   -webkit-tap-highlight-color: transparent;
 }
 
 input, textarea {
@@ -3382,7 +3375,6 @@ audio {
    border-radius: 999px;
    cursor: pointer;
    border: 1px solid var(--line);
-   background: rgba(243, 232, 213, 0.92);
    background: color-mix(in srgb, var(--paper) 92%, transparent);
    font: 500 14px/1 var(--serif);
    color: var(--gold-deep);
