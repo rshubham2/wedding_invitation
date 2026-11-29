@@ -427,11 +427,11 @@
     if (SAATH.draft || params.has("draft")) { try { draft = JSON.parse(localStorage.getItem("saath-draft") || "null"); } catch { } }
     data = tidy(draft || SAATH.data || (await (await fetch(`${ROOT}couples/${slug}/invite.json`)).json()));
     let themeId = (params.get("t") || data.theme || "jharokha").replace(/[^a-z0-9-]/gi, "");
-    let res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=12`);
+    let res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=13`);
     // A collection that isn't built yet falls back to the first one that is.
     if (!res.ok) {
       try { themeId = (await (await fetch(`${ROOT}themes/index.json`)).json())[0].id; } catch { themeId = "jharokha"; }
-      res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=12`);
+      res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=13`);
     }
     base = `${ROOT}themes/${themeId}/`;
     theme = await res.json();
@@ -556,10 +556,15 @@
     if (art("archFrame")) r.setProperty("--arch-frame", `url("${art("archFrame")}")`);
     if (art("eventsFrame")) r.setProperty("--events-frame", `url("${art("eventsFrame")}")`);
     if (art("familyBg")) r.setProperty("--family-bg", `url("${art("familyBg")}")`);
+  }
+
+  // Background track src: set on tap (not during the gate), so it doesn't fight the opening film.
+  function ensureMusicSrc() {
     // The couple's own song (kept with their photos), a track from the music library, or the design's
     // own, on a loop. "off": no music and no button.
-    if (data.music === "off") $("#soundBtn").style.display = "none";
-    else if (!$("#music").getAttribute("src")) $("#music").src = /^\/api\/wedding\/media\/[0-9a-f-]{36}$/.test(data.music || "") ? data.music : /^music\/[a-z0-9-]+\.mp3$/.test(data.music || "") ? ROOT + data.music : theme.music ? base + encodeURI(theme.music) : `${ROOT}themes/theme.mp3`;
+    if (data.music === "off") { $("#soundBtn").style.display = "none"; return; }
+    if ($("#music").getAttribute("src")) return;
+    $("#music").src = /^\/api\/wedding\/media\/[0-9a-f-]{36}$/.test(data.music || "") ? data.music : /^music\/[a-z0-9-]+\.mp3$/.test(data.music || "") ? ROOT + data.music : theme.music ? base + encodeURI(theme.music) : `${ROOT}themes/theme.mp3`;
   }
 
   // Hero, paper and full theme chrome: only after the guest opens (or ?open skips the gate).
@@ -567,6 +572,7 @@
     if (inviteMounted) return;
     inviteMounted = true;
     applyTheme({ full: true });
+    ensureMusicSrc();
     renderHero();
     renderPaper();
     renderToday();
@@ -870,12 +876,14 @@
   function open(instant = false) {
     if (opened) return;
     opened = true;
+    // Start music on the tap itself (user gesture). Waiting until the film ends makes play() fail.
+    ensureMusicSrc();
+    if (!instant && !params.has("play")) startMusic();
     const gate = $("#gate");
     gate.classList.add("opening");
     const finish = () => {
       // Mount invite assets only after the film (or skip), so they never fight the opening download.
       ensureInviteMounted();
-      if (!instant && !params.has("play")) startMusic();
       const song = $("#songAudio");
       if (song) song.play().then(() => { if (song.dataset.live === "1") return; song.pause(); song.currentTime = 0; }).catch(() => { });
       document.body.classList.remove("sealed");

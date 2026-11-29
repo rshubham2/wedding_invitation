@@ -45,8 +45,8 @@
     "type": "keepsake",
     "gesture": "box",
     "film": "Handcrafted Paper Wedding Invitation Reveal.mp4",
-    "first": "opening-first.webp",
-    "last": "opening-last.webp",
+    "first": "../../intro_HD/opening-first.jpg",
+    "last": "../../intro_HD/opening-last.jpg",
     "aspect": "9 / 16",
     "focus": [
       0.08,
@@ -77,7 +77,7 @@
       "hi": "खोलने के लिए पेटी को छुएँ",
       "mr": "उघडण्यासाठी पेटी दाबा"
     },
-    "filmNote": "Handcrafted Paper Wedding Invitation Reveal.mp4 (~10 s, 720×1280, faststart, muted ~1.8MB). opening-first.webp and opening-last.webp are that film's own first and last frames, so the still before the tap and the card the page holds afterwards match the picture with no jump. Names are written once the paper scene has settled.",
+    "filmNote": "Handcrafted Paper Wedding Invitation Reveal.mp4 (~10 s, 720×1280, faststart, muted ~1.8MB). first/last point at ../../intro_HD/*.jpg (HD). To revert, set them back to opening-first.webp and opening-last.webp beside this theme. Stills must match the film's first and last frames so the gate never jumps.",
     "edge": {
       "top": "#032213",
       "bottom": "#062819"
