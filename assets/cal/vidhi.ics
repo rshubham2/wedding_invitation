@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+PRODID:-//Akshay and Pratiksha//Wedding Invite//EN
+BEGIN:VEVENT
+UID:akshay-pratiksha-vidhi@wedding.invite
+DTSTAMP:20261129T000000Z
+DTSTART:20261228T053000Z
+DTEND:20261228T073000Z
+SUMMARY:Akshay & Pratiksha: Vidhi
+LOCATION:Vijayanandan Farm And Villa, Vanjarwadi, Karjat, Maharashtra 410201
+DESCRIPTION:Under the open sky, amidst the greens - Vijayanandan Farm And Villa, Karjat
+STATUS:CONFIRMED
+SEQUENCE:0
+END:VEVENT
+END:VCALENDAR

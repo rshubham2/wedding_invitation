@@ -73,6 +73,8 @@
       shagunT: "Shagun", shagunLede: "If you'd like to send your blessings from afar.", pay: "Send by UPI",
       upiK: "UPI ID", upiTap: "Tap to copy", upiCopied: "Copied", upiCopy: "Copy the UPI ID",
       thanksT: "Thank you", thanksLede: "For coming, for every blessing, and for making it ours.",
+      calApple: "Apple Calendar", calGoogle: "Google Calendar", calClose: "Close",
+      calHint: "In Safari, Apple Calendar opens directly. Inside WhatsApp or Chrome, tap Google Calendar.",
       downloadInvite: "Download Invitation",
       made: "Invite made with", langSwitch: "म",
       waIntro: (f, c) => `Namaste! RSVP${f ? ` from ${theFam(f)}` : ""} for ${c}'s wedding:`,
@@ -120,6 +122,8 @@
       shagunT: "शगुन", shagunLede: "दूरून आशीर्वाद पाठवायचे असल्यास.", pay: "UPI ने पाठवा",
       upiK: "UPI आयडी", upiTap: "कॉपी करण्यासाठी दाबा", upiCopied: "कॉपी झाले", upiCopy: "UPI आयडी कॉपी करा",
       thanksT: "धन्यवाद", thanksLede: "आल्याबद्दल, प्रत्येक आशीर्वादाबद्दल, आणि हा दिवस आमचा केल्याबद्दल.",
+      calApple: "अ‍ॅपल कॅलेंडर", calGoogle: "गुगल कॅलेंडर", calClose: "बंद करा",
+      calHint: "सफारीमध्ये अ‍ॅपल कॅलेंडर थेट उघडेल. व्हॉट्सअ‍ॅप किंवा क्रोममध्ये गुगल कॅलेंडर निवडा.",
       downloadInvite: "निमंत्रण पत्रिका डाउनलोड करा",
       made: "निमंत्रण बनवले", langSwitch: "EN",
       waIntro: (f, c) => `नमस्कार! ${c} च्या लग्नासाठी${f ? ` ${f} चे` : ""} उत्तर:`,
@@ -1409,7 +1413,7 @@
         ${logoMark("so-logo")}
         <p class="so-names" lang="${lang}">${names}</p>
         <div class="so-dl-wrap">
-          <a class="btn so-dl" href="/assets/Akshay-and-Pratiksha-Invitation-card.pdf" download="Akshay and Pratiksha Invitation card.pdf" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></a>
+          <a class="btn so-dl" href="/assets/Akshay-and-Pratiksha-Invitation-card.pdf" download="Akshay and Pratiksha Invitation card.pdf" target="_blank" rel="noopener" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></a>
         </div>
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
@@ -1865,29 +1869,70 @@
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isAndroid = /Android/i.test(ua);
 
-    // 1. Android & Desktop: Open directly in Google Calendar (opens Google Calendar App on Android)
+    const gUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + `&text=${encodeURIComponent(summary)}`
+      + `&dates=${stamp(startDate.toISOString())}/${stamp(endDate.toISOString())}`
+      + (location ? `&location=${encodeURIComponent(location)}` : "")
+      + (description ? `&details=${encodeURIComponent(description)}` : "");
+
+    // 1. Android & Desktop: Open directly in Google Calendar
     if (isAndroid || !isIOS) {
-      const gUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE"
-        + `&text=${encodeURIComponent(summary)}`
-        + `&dates=${stamp(startDate.toISOString())}/${stamp(endDate.toISOString())}`
-        + (location ? `&location=${encodeURIComponent(location)}` : "")
-        + (description ? `&details=${encodeURIComponent(description)}` : "");
       window.open(gUrl, "_blank", "noopener,noreferrer");
       return;
     }
 
-    // 2. iOS (iPhone / iPad): Direct native Apple Calendar sheet (bypasses file download)
+    // 2. iOS (iPhone / iPad): Use static HTTPS .ics file (never blocked data: URL) + Google Calendar option
     const ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding//Invite//EN", "BEGIN:VEVENT",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "PRODID:-//Akshay and Pratiksha//Wedding Invite//EN", "BEGIN:VEVENT",
       `UID:${slug}-${ev.id}@wedding.invite`, `DTSTAMP:${stamp(new Date().toISOString())}`,
       `DTSTART:${stamp(startDate.toISOString())}`, `DTEND:${stamp(endDate.toISOString())}`,
       `SUMMARY:${summary}`,
       location ? `LOCATION:${location}` : null,
       description ? `DESCRIPTION:${description}` : null,
-      "END:VEVENT", "END:VCALENDAR",
+      "STATUS:CONFIRMED",
+      "END:VEVENT", "END:VCALENDAR", ""
     ].filter(Boolean).join("\r\n");
 
-    window.location.href = "data:text/calendar;charset=utf8," + encodeURIComponent(ics);
+    const hasStatic = ["vidhi", "reception"].includes(ev.id) && /^https?:/.test(window.location.protocol);
+    const staticHref = `${ROOT}cal/${ev.id}.ics`;
+    const u = t();
+
+    let dialog = $("#calDialog");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "calDialog";
+      dialog.className = "rsvp-confirm";
+      dialog.setAttribute("aria-labelledby", "calTitle");
+      dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+      document.body.appendChild(dialog);
+    }
+    dialog.lang = lang;
+    const evTitle = `${pick(ev.name)} · ${clock(ev.start)}`;
+    dialog.innerHTML = `<div class="rc-in">
+      <p class="rc-title" id="calTitle">${esc(u.addCal)}</p>
+      <p class="rc-from">${esc(evTitle)}</p>
+      <div class="rc-actions cal-actions">
+        <a class="btn" id="calAppleBtn" href="${hasStatic ? esc(staticHref) : "#"}"${hasStatic ? "" : ` download="${esc(ev.id)}.ics"`}>${esc(u.calApple)}</a>
+        <a class="btn cal-google" href="${esc(gUrl)}" target="_blank" rel="noopener noreferrer">${esc(u.calGoogle)}</a>
+      </div>
+      <p class="rc-note">${esc(u.calHint)}</p>
+      <button class="rc-back" type="button" id="calCloseBtn">${esc(u.calClose)}</button>
+    </div>`;
+
+    const appleBtn = $("#calAppleBtn", dialog);
+    if (!hasStatic) {
+      const blob = new Blob([ics], { type: "text/calendar" });
+      const blobUrl = URL.createObjectURL(blob);
+      appleBtn.href = blobUrl;
+      appleBtn.addEventListener("click", () => setTimeout(() => URL.revokeObjectURL(blobUrl), 4000));
+    } else {
+      appleBtn.addEventListener("click", () => setTimeout(() => dialog.close(), 300));
+    }
+    $("#calCloseBtn", dialog).addEventListener("click", () => dialog.close());
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else if (hasStatic) window.location.assign(staticHref);
+    else window.open(gUrl, "_blank", "noopener,noreferrer");
   }
 
   /** Copies the UPI ID, and says so for a moment where the hint was. */
@@ -1920,8 +1965,9 @@
   }
   function toggleSound() {
     const a = $("#music");
-    if (a.paused) { a.play().then(() => fade(a, 0.7, 800)).catch(() => { }); setSound(true); }
-    else { fade(a, 0, 500); setSound(false); }
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (a.paused) { a.play().then(() => { if (!isIOS) fade(a, 0.7, 800); }).catch(() => { }); setSound(true); }
+    else { if (isIOS) a.pause(); else fade(a, 0, 500); setSound(false); }
   }
   document.addEventListener("visibilitychange", () => {
     const a = $("#music");
