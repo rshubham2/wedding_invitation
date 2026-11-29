@@ -763,11 +763,13 @@ body.dark .gate[data-edge] {
 
 .op-film .op-end {
    opacity: 0;
+   visibility: hidden;
    transition: opacity 400ms ease;
 }
 
 .op-film .op-end.on {
    opacity: 1;
+   visibility: visible;
 }
 
 .op-film .op-still {
@@ -776,6 +778,13 @@ body.dark .gate[data-edge] {
 
 .op-film .op-still.gone {
    opacity: 0;
+}
+
+/* While the gate buffers, never paint the end frame or a blank video under a missing still. */
+.gate.loading .op-end,
+.gate.loading .op-video {
+   opacity: 0 !important;
+   visibility: hidden !important;
 }
 
 /* Curtains: strips of the closed panels slide to the sides and narrow, then fade into the open painting */

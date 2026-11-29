@@ -646,13 +646,12 @@
     const endImg = box?.querySelector("img.op-end");
     const stillImg = box?.querySelector("img.op-still");
     const tasks = [];
+    // Paint the closed card first; keep last/video off-screen via .gate.loading CSS until ready.
     if (o.first) tasks.push(waitImg(base + o.first));
+    if (stillImg) tasks.push(Promise.resolve(stillImg.decode ? stillImg.decode() : null).catch(() => { }));
+    // Prefetch last off-DOM so the end cut is ready, without painting it during load.
     if (o.last) tasks.push(waitImg(base + o.last));
-    // Decode the live DOM stills (not only a preloader Image) so the underlay is painted before tap.
-    for (const img of [endImg, stillImg]) {
-      if (!img) continue;
-      tasks.push(Promise.resolve(img.decode ? img.decode() : null).catch(() => { }));
-    }
+    if (endImg?.decode) endImg.decode().catch(() => { });
     if (video) tasks.push(waitVideoCanPlay(video));
     else if (ctrl?.closed) tasks.push(Promise.resolve(ctrl.closed).catch(() => { }));
     Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 20000))])
