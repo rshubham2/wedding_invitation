@@ -4,7 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ebe3d5">
+  <meta name="theme-color" content="#032213">
+  <style>html,body{margin:0;background:#032213}.gate{background:linear-gradient(#032213 18%,#062819 82%)}</style>
   <meta name="robots" content="noindex, nofollow">
   <title>Akshay & Pratiksha, 28 December 2026</title>
   <meta property="og:type" content="website" />
@@ -15,12 +16,16 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <link rel="icon" type="image/png" href="/assets/themes/kanjivaram/favicon.png?v=1">
-  <link rel="preload" as="fetch" href="/assets/themes/kanjivaram/theme.json" crossorigin>
+  <link rel="preload" as="image" href="/assets/themes/kanjivaram/opening-first.webp" fetchpriority="high">
+  <link rel="preload" as="fetch" href="/assets/themes/kanjivaram/theme.json?v=12" crossorigin>
+  <link rel="preload" as="style" href="/assets/layouts/keepsake.css?v=24">
+  <link rel="preload" as="script" href="/assets/layouts/names-hand.js?v=11">
+  <link rel="preload" as="script" href="/assets/layouts/keepsake.js?v=14">
   <link rel="stylesheet" href="/fonts.googleapis.com/css2.css">
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/engine.min.css?v=52">
-  <script src="/assets/loader.min.js?v=6"></script>
+  <script src="/assets/loader.min.js?v=7" defer></script>
 </head>
 
 <body class="sealed">
@@ -51,9 +56,9 @@
       </svg>
     </button>
   </div>
-  <audio id="music" preload="metadata" playsinline loop></audio>
-  <script src="/assets/openings.min.js?v=6"></script>
-  <script src="/assets/engine.min.js?v=58"></script>
+  <audio id="music" preload="none" playsinline loop></audio>
+  <script src="/assets/openings.min.js?v=7" defer></script>
+  <script src="/assets/engine.min.js?v=59" defer></script>
 </body>
 
 </html>

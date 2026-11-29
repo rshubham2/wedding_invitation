@@ -772,7 +772,7 @@
         v.playbackRate = rate;
         // The first frame stays on top until the film is really running, so a slow phone never
         // shows an empty box; one that can't play it (low-power mode) fades to the last frame.
-        const running = await Promise.race([v.play().then(() => true, () => false), wait(2500).then(() => false)]);
+        const running = await Promise.race([v.play().then(() => true, () => false), wait(6000).then(() => false)]);
         if (!running) { end.classList.add("on"); still.classList.add("gone"); await wait(900); return; }
         still.classList.add("gone");
         await new Promise((done) => {
@@ -782,7 +782,7 @@
           const tick = () => { if (over) return; if (v.ended || (to && v.currentTime >= to)) stop(); else requestAnimationFrame(tick); };
           requestAnimationFrame(tick);
           v.addEventListener("ended", stop, { once: true });
-          setTimeout(stop, (((to || v.duration || 8) - from) / rate) * 1000 + 2500);
+          setTimeout(stop, (((to || v.duration || 11) - from) / rate) * 1000 + 3500);
         });
         await wait(o.hold ?? 300);
       },

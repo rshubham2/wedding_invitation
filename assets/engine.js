@@ -802,8 +802,8 @@
     const css = document.createElement("link");
     css.rel = "stylesheet"; css.href = `${ROOT}layouts/${id}.css?v=24`;
     document.head.appendChild(css);
-    if (id === "keepsake") await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/names-hand.js?v=10`; s.onload = s.onerror = ok; document.head.appendChild(s); });
-    await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=13`; s.onload = s.onerror = ok; document.head.appendChild(s); });
+    if (id === "keepsake") await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/names-hand.js?v=11`; s.onload = s.onerror = ok; document.head.appendChild(s); });
+    await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=14`; s.onload = s.onerror = ok; document.head.appendChild(s); });
     document.body.classList.add(`layout-${id}`);
     return window.SaathLayouts?.[id] || null;
   }
