@@ -46,7 +46,7 @@
     "gesture": "box",
     "film": "Handcrafted Paper Wedding Invitation Reveal.mp4",
     "first": "../../intro_HD/opening-first.jpg",
-    "last": "../../intro_HD/opening-last.jpg",
+    "last": "opening-last.webp",
     "aspect": "9 / 16",
     "focus": [
       0.08,
@@ -77,7 +77,7 @@
       "hi": "खोलने के लिए पेटी को छुएँ",
       "mr": "उघडण्यासाठी पेटी दाबा"
     },
-    "filmNote": "Handcrafted Paper Wedding Invitation Reveal.mp4 (~10 s, 720×1280, faststart, muted ~1.8MB). first/last point at ../../intro_HD/*.jpg (HD). To revert, set them back to opening-first.webp and opening-last.webp beside this theme. Stills must match the film's first and last frames so the gate never jumps.",
+    "filmNote": "Handcrafted Paper Wedding Invitation Reveal.mp4 (~10 s, 720×1280, faststart, muted ~1.8MB). first uses ../../intro_HD/opening-first.jpg (HD); last uses opening-last.webp beside this theme (matches the film end, avoids a jump). Swap either path independently.",
     "edge": {
       "top": "#032213",
       "bottom": "#062819"

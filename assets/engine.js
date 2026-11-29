@@ -427,11 +427,11 @@
     if (SAATH.draft || params.has("draft")) { try { draft = JSON.parse(localStorage.getItem("saath-draft") || "null"); } catch { } }
     data = tidy(draft || SAATH.data || (await (await fetch(`${ROOT}couples/${slug}/invite.json`)).json()));
     let themeId = (params.get("t") || data.theme || "jharokha").replace(/[^a-z0-9-]/gi, "");
-    let res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=13`);
+    let res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=14`);
     // A collection that isn't built yet falls back to the first one that is.
     if (!res.ok) {
       try { themeId = (await (await fetch(`${ROOT}themes/index.json`)).json())[0].id; } catch { themeId = "jharokha"; }
-      res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=13`);
+      res = await fetch(`${ROOT}themes/${themeId}/theme.json?v=14`);
     }
     base = `${ROOT}themes/${themeId}/`;
     theme = await res.json();
