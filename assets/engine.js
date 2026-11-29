@@ -599,7 +599,13 @@
     return new Promise((ok) => {
       const i = new Image();
       i.decoding = "async";
-      i.onload = i.onerror = () => ok();
+      const done = () => ok();
+      i.onerror = done;
+      i.onload = () => {
+        // Decode before the film ends so revealing .op-end never waits on a cold paint.
+        if (i.decode) i.decode().then(done, done);
+        else done();
+      };
       i.src = src;
     });
   }
@@ -637,9 +643,16 @@
       gate.appendChild(loadEl);
     }
     const video = box?.querySelector("video.op-video, video");
+    const endImg = box?.querySelector("img.op-end");
+    const stillImg = box?.querySelector("img.op-still");
     const tasks = [];
     if (o.first) tasks.push(waitImg(base + o.first));
     if (o.last) tasks.push(waitImg(base + o.last));
+    // Decode the live DOM stills (not only a preloader Image) so the underlay is painted before tap.
+    for (const img of [endImg, stillImg]) {
+      if (!img) continue;
+      tasks.push(Promise.resolve(img.decode ? img.decode() : null).catch(() => { }));
+    }
     if (video) tasks.push(waitVideoCanPlay(video));
     else if (ctrl?.closed) tasks.push(Promise.resolve(ctrl.closed).catch(() => { }));
     Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 20000))])
@@ -881,8 +894,10 @@
     if (!instant && !params.has("play")) startMusic();
     const gate = $("#gate");
     gate.classList.add("opening");
+    // Mount the invite while the film plays (opening-last is already cached), so the hero is ready
+    // when the gate fades — avoids a blank flash on the cut to the page.
+    if (!instant && !reduced) ensureInviteMounted();
     const finish = () => {
-      // Mount invite assets only after the film (or skip), so they never fight the opening download.
       ensureInviteMounted();
       const song = $("#songAudio");
       if (song) song.play().then(() => { if (song.dataset.live === "1") return; song.pause(); song.currentTime = 0; }).catch(() => { });
