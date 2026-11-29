@@ -73,6 +73,7 @@
       shagunT: "Shagun", shagunLede: "If you'd like to send your blessings from afar.", pay: "Send by UPI",
       upiK: "UPI ID", upiTap: "Tap to copy", upiCopied: "Copied", upiCopy: "Copy the UPI ID",
       thanksT: "Thank you", thanksLede: "For coming, for every blessing, and for making it ours.",
+      downloadInvite: "Download Invitation",
       made: "Invite made with", langSwitch: "म",
       waIntro: (f, c) => `Namaste! RSVP${f ? ` from ${theFam(f)}` : ""} for ${c}'s wedding:`,
       locale: "en-IN",
@@ -119,6 +120,7 @@
       shagunT: "शगुन", shagunLede: "दूरून आशीर्वाद पाठवायचे असल्यास.", pay: "UPI ने पाठवा",
       upiK: "UPI आयडी", upiTap: "कॉपी करण्यासाठी दाबा", upiCopied: "कॉपी झाले", upiCopy: "UPI आयडी कॉपी करा",
       thanksT: "धन्यवाद", thanksLede: "आल्याबद्दल, प्रत्येक आशीर्वादाबद्दल, आणि हा दिवस आमचा केल्याबद्दल.",
+      downloadInvite: "निमंत्रण पत्रिका डाउनलोड करा",
       made: "निमंत्रण बनवले", langSwitch: "EN",
       waIntro: (f, c) => `नमस्कार! ${c} च्या लग्नासाठी${f ? ` ${f} चे` : ""} उत्तर:`,
       locale: "mr-IN",
@@ -227,6 +229,7 @@
   const CHEVRON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
   const PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
   const PAUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>`;
+  const DL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   let data, theme, base, lang, family, group, opened = false, countTimer = 0;
   // Two things about the couple in the order they chose: the bride's first, or the groom's when
@@ -396,7 +399,7 @@
     const fam = d.family && typeof d.family === "object" ? Object.fromEntries(Object.entries(d.family).map(([k, l]) => [k, keep(l, filled)])) : d.family;
     // A function's Hindi name that names another function goes too (ownHi).
     const events = Array.isArray(d.events) ? d.events.map((e) => (e?.name?.hi && !ownHi(e) ? { ...e, name: { en: e.name.en } } : e)) : d.events;
-    return { ...d, family: fam, events, timeline: keep(d.timeline, (m) => filled(m.when) || filled(m.what)), travel: keep(d.travel, filled), stay: keep(d.stay, (s) => filled(s.name) || filled(s.note)), contacts: keep(d.contacts, (c) => typeof c.phone === "string" && c.phone.trim()) };
+    return { ...d, family: fam, events, timeline: keep(d.timeline, (m) => filled(m.when) || filled(m.what)), travel: keep(d.travel, (x) => filled(x) || filled(x.label) || filled(x.text)), stay: keep(d.stay, (s) => filled(s.name) || filled(s.note)), contacts: keep(d.contacts, (c) => typeof c.phone === "string" && c.phone.trim()) };
   }
   // The couple's own words for a heading or a line (data.words, 2 November 2026), in this language, or "".
   const own = (k) => { const s = data?.words?.[k]?.[lang]; return typeof s === "string" ? s.trim() : ""; };
@@ -513,7 +516,7 @@
     // (31 October 2026). Its S comes from Allura, a script in the same hand, fetched as that one letter
     // (text=S), so every other letter stays Pinyon's. openings.js (the seal) and cards.js do the same.
     const capS = CAP_S[f.script];
-    if (f.script) r.setProperty("--script", `${capS ? `"${capS}", ` : ""}"${f.script}", "Tiro Devanagari Hindi", cursive`);
+    if (f.script) r.setProperty("--script", `${capS ? `"${capS}", ` : ""}"${f.script}", "Pinyon Script", "Tiro Devanagari Hindi", cursive`);
     if (capS && !document.querySelector("link[data-cap-s]")) {
       const l = document.createElement("link");
       l.rel = "stylesheet"; l.dataset.capS = "";
@@ -1231,8 +1234,15 @@
 
   function secTravel() {
     const u = t();
+    const item = (x) => {
+      if (x && (x.label || x.text)) {
+        const lbl = has(x.label) ? `<b>${esc(pick(x.label))}:</b> ` : "";
+        return `${lbl}${esc(pick(x.text))}`;
+      }
+      return esc(pick(x));
+    };
     return sec("travel", u.travelT, `
-      ${has(data.travel) ? `<ul class="travel" lang="${lang}">${data.travel.map((x) => `<li class="reveal">${esc(pick(x))}</li>`).join("")}</ul>` : ""}
+      ${has(data.travel) ? `<ul class="travel" lang="${lang}">${data.travel.map((x) => `<li class="reveal">${item(x)}</li>`).join("")}</ul>` : ""}
       ${has(data.stay) ? `<h3 class="h3 reveal" lang="${lang}">${esc(u.stayT)}</h3><ul class="travel" lang="${lang}">${data.stay.map((s) => `<li class="reveal"><b>${esc(pick(s.name))}</b>${has(s.note) ? `<br>${esc(pick(s.note))}` : ""}</li>`).join("")}</ul>` : ""}`);
   }
 
@@ -1398,6 +1408,9 @@
         ${has(data.signoff) ? `<p class="so-text" lang="${lang}">${esc(nb(pick(data.signoff)))}</p>` : ""}
         ${logoMark("so-logo")}
         <p class="so-names" lang="${lang}">${names}</p>
+        <div class="so-dl-wrap">
+          <a class="btn so-dl" href="/assets/Akshay-and-Pratiksha-Invitation-card.pdf" download="Akshay and Pratiksha Invitation card.pdf" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></a>
+        </div>
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
     drawArch();
@@ -1687,7 +1700,7 @@
     new ResizeObserver(() => !revealed.has(i) && btn.clientWidth !== w && paint()).observe(btn);
     let down = false, last = null, moves = 0;
     const pt = (e) => { const r = cvs.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-    const scratch = (a, b) => { ctx.globalCompositeOperation = "destination-out"; ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = Math.max(22, w * 0.26); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke(); };
+    const scratch = (a, b) => { ctx.globalCompositeOperation = "destination-out"; ctx.lineCap = ctx.lineJoin = "round"; ctx.lineWidth = Math.max(28, w * 0.34); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke(); };
     const cleared = () => {
       const px = ctx.getImageData(0, 0, cvs.width, cvs.height).data;
       let c = 0, n = 0;
@@ -1695,9 +1708,9 @@
       for (let i = 0; i < mask.length; i += 17) { if (!mask[i]) continue; n++; if (px[i * 4 + 3] < 40) c++; }
       return n ? c / n : 0;
     };
-    const check = () => cleared() > 0.45 && done();
+    const check = () => cleared() > 0.14 && done();
     btn.addEventListener("pointerdown", (e) => { if (revealed.has(i)) return; down = true; last = pt(e); try { btn.setPointerCapture(e.pointerId); } catch { } scratch(last, last); });
-    btn.addEventListener("pointermove", (e) => { if (!down) return; const p = pt(e); scratch(last, p); last = p; if (++moves % 8 === 0) check(); });
+    btn.addEventListener("pointermove", (e) => { if (!down) return; const p = pt(e); scratch(last, p); last = p; if (++moves % 3 === 0) check(); });
     const up = () => { if (down) { down = false; check(); } };
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
@@ -1839,7 +1852,7 @@
   function downloadIcs(ev) {
     const stamp = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
     const summary = `${two(data.her.en, data.him.en).join(" & ")}: ${ev.name.en || pick(ev.name)}`;
-    const location = (ownVenue(ev) ? [ev.place?.en, ev.address?.en] : [ev.place?.en, data.venue?.name?.en, data.city?.en]).filter(Boolean).join(", ");
+    const location = (ownVenue(ev) ? [ev.place?.en, ev.address?.en] : [data.venue?.name?.en, data.city?.en]).filter(Boolean).join(", ");
     const description = ev.dress?.en || (ev.dress ? pick(ev.dress) : "");
 
     const startDate = new Date(ev.start);
