@@ -167,6 +167,40 @@ body.dark .gate[data-edge] {
    pointer-events: none;
 }
 
+/* Soft wait while first/last frames and the opening film buffer (cold phones). */
+.gate-load {
+   position: absolute;
+   z-index: 6;
+   left: 50%;
+   bottom: max(12svh, calc(var(--safe-b) + 5svh));
+   transform: translateX(-50%);
+   margin: 0;
+   pointer-events: none;
+   display: grid;
+   place-items: center;
+}
+
+.gate-load-spin {
+   width: 28px;
+   height: 28px;
+   border: 1.5px solid color-mix(in srgb, var(--gate-cream, #f7f0e4) 35%, transparent);
+   border-top-color: var(--gate-cream, #f7f0e4);
+   border-radius: 50%;
+   animation: gate-spin 0.85s linear infinite;
+}
+
+.gate.loading .hint {
+   opacity: 0;
+}
+
+.gate:not(.loading) .gate-load {
+   display: none;
+}
+
+@keyframes gate-spin {
+   to { transform: rotate(360deg); }
+}
+
 /* A screen much wider than the painting (a laptop) shows its whole height in the middle, in the
    same dim room as the invitation (.backdrop), not a blurred copy of it. */
 .gate-fill {

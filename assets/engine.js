@@ -235,7 +235,7 @@
   const PAUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>`;
   const DL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-  let data, theme, base, lang, family, group, opened = false, countTimer = 0;
+  let data, theme, base, lang, family, group, opened = false, countTimer = 0, inviteMounted = false;
   // Two things about the couple in the order they chose: the bride's first, or the groom's when
   // their family writes it that way (data.groomFirst, Gautam, 30 October 2026).
   const two = (hers, his) => (data?.groomFirst ? [his, hers] : [hers, his]);
@@ -446,16 +446,14 @@
     family = data.families?.find((f) => f.name.toLowerCase() === familyParam.toLowerCase()) || (familyParam ? { name: familyParam, group: params.get("g") || "all" } : null);
     group = family?.group || params.get("g") || "all";
 
-    applyTheme();
+    // Gate first: only opening media competes on a cold phone. Hero, paper, fonts and music wait for tap.
+    applyTheme({ full: false });
     renderGate();
-    renderHero();
-    renderPaper();
-    renderToday();
     if (params.has("open")) open(true);
     // ?play=<ms>: the opening plays by itself after that long (the site's hero shows it this way),
     // without music, since nobody has tapped yet.
     else if (params.has("play")) {
-      const go = () => setTimeout(() => open(), Math.max(300, Number(params.get("play")) || 1200));
+      const go = () => gateMediaReady.then(() => setTimeout(() => open(), Math.max(300, Number(params.get("play")) || 1200)));
       document.readyState === "complete" ? go() : addEventListener("load", go, { once: true });
     }
     // A link to a section (#rsvp, #celebrations) lands on it once the page is drawn, and again as
@@ -511,7 +509,8 @@
 
   // A script whose capital S is taken from another face (below).
   const CAP_S = { "Pinyon Script": "Allura" };
-  function applyTheme() {
+  // full:false keeps bandwidth for the opening film (no Google Fonts, paper textures, or music yet).
+  function applyTheme({ full = true } = {}) {
     const r = document.documentElement.style;
     const p = theme.palette || {};
     for (const [k, v] of Object.entries(p)) r.setProperty(`--${k}`, v);
@@ -521,29 +520,37 @@
     // (text=S), so every other letter stays Pinyon's. openings.js (the seal) and cards.js do the same.
     const capS = CAP_S[f.script];
     if (f.script) r.setProperty("--script", `${capS ? `"${capS}", ` : ""}"${f.script}", "Pinyon Script", "Tiro Devanagari Hindi", cursive`);
+    if (f.serif) r.setProperty("--serif", `"${f.serif}", "Tiro Devanagari Hindi", Georgia, serif`);
+    if (f.deva) r.setProperty("--deva", `"${f.deva}", "Tiro Devanagari Hindi", serif`);
+    if (f.display) r.setProperty("--display", `"${f.display}", "${f.serif || "Cormorant Garamond"}", serif`);
+
+    if (luminance(p.paper || "#fbf8f2") < 0.35) document.body.classList.add("dark");
+    setFoils(p.gold || "#b08d4c", p.paper || "#fbf8f2", p.accent || "#a3122f");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = p.night || p.paper || "#ebe3d5";
+    if (!full) return;
+
     if (capS && !document.querySelector("link[data-cap-s]")) {
       const l = document.createElement("link");
       l.rel = "stylesheet"; l.dataset.capS = "";
       l.href = `https://fonts.googleapis.com/css2?family=${capS.replace(/ /g, "+")}&text=S&display=swap`;
       document.head.appendChild(l);
     }
-    if (f.serif) r.setProperty("--serif", `"${f.serif}", "Tiro Devanagari Hindi", Georgia, serif`);
-    if (f.deva) r.setProperty("--deva", `"${f.deva}", "Tiro Devanagari Hindi", serif`);
-    if (f.display) r.setProperty("--display", `"${f.display}", "${f.serif || "Cormorant Garamond"}", serif`);
-    const families = [...new Set([f.script, f.serif, f.deva, f.display, "Tiro Devanagari Hindi", data.community === "tamil" ? "Noto Serif Tamil" : null, data.community === "bengali" ? "Tiro Bangla" : null].filter(Boolean))];
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?${families.map((n) => `family=${encodeURIComponent(n).replace(/%20/g, "+")}:ital,wght@0,400;0,500;0,600;1,400`).join("&")}&display=swap`;
-    link.onerror = () => { };
-    document.head.appendChild(link);
-    // Some families lack italics or weights; a second, plain request covers them.
-    const plain = document.createElement("link");
-    plain.rel = "stylesheet";
-    plain.href = `https://fonts.googleapis.com/css2?${families.map((n) => `family=${encodeURIComponent(n).replace(/%20/g, "+")}`).join("&")}&display=swap`;
-    document.head.appendChild(plain);
+    if (!applyTheme.fontsLoaded) {
+      applyTheme.fontsLoaded = true;
+      const families = [...new Set([f.script, f.serif, f.deva, f.display, "Tiro Devanagari Hindi", data.community === "tamil" ? "Noto Serif Tamil" : null, data.community === "bengali" ? "Tiro Bangla" : null].filter(Boolean))];
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?${families.map((n) => `family=${encodeURIComponent(n).replace(/%20/g, "+")}:ital,wght@0,400;0,500;0,600;1,400`).join("&")}&display=swap`;
+      link.onerror = () => { };
+      document.head.appendChild(link);
+      // Some families lack italics or weights; a second, plain request covers them.
+      const plain = document.createElement("link");
+      plain.rel = "stylesheet";
+      plain.href = `https://fonts.googleapis.com/css2?${families.map((n) => `family=${encodeURIComponent(n).replace(/%20/g, "+")}`).join("&")}&display=swap`;
+      document.head.appendChild(plain);
+    }
 
-    if (luminance(p.paper || "#fbf8f2") < 0.35) document.body.classList.add("dark");
-    setFoils(p.gold || "#b08d4c", p.paper || "#fbf8f2", p.accent || "#a3122f");
     if (art("paper")) r.setProperty("--paper-tex", `url("${art("paper")}")`);
     if (art("rosette")) r.setProperty("--count-rose", `url("${art("rosette")}")`);
     if (art("archFrame")) r.setProperty("--arch-frame", `url("${art("archFrame")}")`);
@@ -552,9 +559,92 @@
     // The couple's own song (kept with their photos), a track from the music library, or the design's
     // own, on a loop. "off": no music and no button.
     if (data.music === "off") $("#soundBtn").style.display = "none";
-    else $("#music").src = /^\/api\/wedding\/media\/[0-9a-f-]{36}$/.test(data.music || "") ? data.music : /^music\/[a-z0-9-]+\.mp3$/.test(data.music || "") ? ROOT + data.music : theme.music ? base + encodeURI(theme.music) : `${ROOT}themes/theme.mp3`;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = p.night || p.paper || "#ebe3d5";
+    else if (!$("#music").getAttribute("src")) $("#music").src = /^\/api\/wedding\/media\/[0-9a-f-]{36}$/.test(data.music || "") ? data.music : /^music\/[a-z0-9-]+\.mp3$/.test(data.music || "") ? ROOT + data.music : theme.music ? base + encodeURI(theme.music) : `${ROOT}themes/theme.mp3`;
+  }
+
+  // Hero, paper and full theme chrome: only after the guest opens (or ?open skips the gate).
+  function ensureInviteMounted() {
+    if (inviteMounted) return;
+    inviteMounted = true;
+    applyTheme({ full: true });
+    renderHero();
+    renderPaper();
+    renderToday();
+  }
+
+  // Resolves when opening first/last frames and the film can play (or a safety timeout).
+  let gateMediaReady = Promise.resolve();
+
+  function preloadGateAssets() {
+    const o = theme.opening || {};
+    for (const file of [o.first, o.last, o.film].filter(Boolean)) {
+      const href = base + file;
+      if ([...document.head.querySelectorAll("link[data-gate-preload]")].some((l) => l.dataset.gatePreload === href)) continue;
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.dataset.gatePreload = href;
+      if (/\.mp4($|\?)/i.test(file)) { link.as = "video"; link.type = "video/mp4"; link.href = href; }
+      else { link.as = "image"; link.href = href; }
+      document.head.appendChild(link);
+    }
+  }
+
+  function waitImg(src) {
+    return new Promise((ok) => {
+      const i = new Image();
+      i.decoding = "async";
+      i.onload = i.onerror = () => ok();
+      i.src = src;
+    });
+  }
+
+  function waitVideoCanPlay(v, ms = 20000) {
+    return new Promise((ok) => {
+      if (!v) return ok();
+      if (v.readyState >= 3) return ok();
+      let done = false;
+      const finish = () => { if (done) return; done = true; clearTimeout(t); v.removeEventListener("canplay", finish); v.removeEventListener("error", finish); ok(); };
+      const t = setTimeout(finish, ms);
+      v.addEventListener("canplay", finish, { once: true });
+      v.addEventListener("error", finish, { once: true });
+      try { v.load(); } catch { }
+    });
+  }
+
+  // Hold the tap until the opening film (and stills) are ready, so cold phones don't race play() and skip.
+  function armGateLoader(ctrl) {
+    const gate = $("#gate");
+    const o = theme.opening || {};
+    const box = ctrl?.box;
+    preloadGateAssets();
+    if (!o.film && !o.first) return;
+    let release = () => { };
+    gateMediaReady = new Promise((ok) => { release = ok; });
+    gate.classList.add("loading");
+    if (box) box.style.pointerEvents = "none";
+    let loadEl = gate.querySelector(".gate-load");
+    if (!loadEl) {
+      loadEl = document.createElement("p");
+      loadEl.className = "gate-load";
+      loadEl.setAttribute("aria-live", "polite");
+      loadEl.innerHTML = `<span class="gate-load-spin" aria-hidden="true"></span>`;
+      gate.appendChild(loadEl);
+    }
+    const video = box?.querySelector("video.op-video, video");
+    const tasks = [];
+    if (o.first) tasks.push(waitImg(base + o.first));
+    if (o.last) tasks.push(waitImg(base + o.last));
+    if (video) tasks.push(waitVideoCanPlay(video));
+    else if (ctrl?.closed) tasks.push(Promise.resolve(ctrl.closed).catch(() => { }));
+    Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 20000))])
+      .catch(() => { })
+      .then(() => {
+        gate.classList.remove("loading");
+        gate.classList.add("ready");
+        loadEl?.remove();
+        if (box) box.style.pointerEvents = "";
+        release();
+      });
   }
 
   // Gold text must still read on the paper at its lightest stop, and white on gold buttons.
@@ -685,6 +775,7 @@
       el.style.setProperty("--frost-a", "0.22");
     }
     ctrl.closed?.then((img) => { readGate.img = img; readGate(); }).catch(() => { });
+    armGateLoader(ctrl);
     // The phone turning, a window resized, the browser's bars coming and going.
     if (window.ResizeObserver) new ResizeObserver(() => fitGate()).observe(gate);
     document.fonts?.ready.then(() => fitGate());
@@ -779,12 +870,14 @@
   function open(instant = false) {
     if (opened) return;
     opened = true;
-    if (!instant && !params.has("play")) startMusic();
-    const song = $("#songAudio");
-    if (song) song.play().then(() => { if (song.dataset.live === "1") return; song.pause(); song.currentTime = 0; }).catch(() => { });
     const gate = $("#gate");
     gate.classList.add("opening");
     const finish = () => {
+      // Mount invite assets only after the film (or skip), so they never fight the opening download.
+      ensureInviteMounted();
+      if (!instant && !params.has("play")) startMusic();
+      const song = $("#songAudio");
+      if (song) song.play().then(() => { if (song.dataset.live === "1") return; song.pause(); song.currentTime = 0; }).catch(() => { });
       document.body.classList.remove("sealed");
       document.body.classList.add("body-open");
       gate.classList.add("gone");
@@ -803,7 +896,7 @@
     css.rel = "stylesheet"; css.href = `${ROOT}layouts/${id}.css?v=24`;
     document.head.appendChild(css);
     if (id === "keepsake") await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/names-hand.js?v=10`; s.onload = s.onerror = ok; document.head.appendChild(s); });
-    await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=13`; s.onload = s.onerror = ok; document.head.appendChild(s); });
+    await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=14`; s.onload = s.onerror = ok; document.head.appendChild(s); });
     document.body.classList.add(`layout-${id}`);
     return window.SaathLayouts?.[id] || null;
   }
@@ -1978,6 +2071,7 @@
     lang = next;
     document.documentElement.lang = lang;
     renderGate();
+    if (!inviteMounted) return;
     renderHero();
     renderToday();
     const y = scrollY;
