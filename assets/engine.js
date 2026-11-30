@@ -76,6 +76,10 @@
       calApple: "Apple Calendar", calGoogle: "Google Calendar", calClose: "Close",
       calHint: "In Safari, Apple Calendar opens directly. Inside WhatsApp or Chrome, tap Google Calendar.",
       downloadInvite: "Download Invitation",
+      dlTitle: "Download Invitation",
+      dlPrompt: "Choose whose invitation you'd like to download.",
+      dlOption: (n) => `${n}'s Invitation`,
+      dlClose: "Close",
       made: "Invite made with", langSwitch: "म",
       waIntro: (f, c) => `Namaste! RSVP${f ? ` from ${theFam(f)}` : ""} for ${c}'s wedding:`,
       locale: "en-IN",
@@ -125,6 +129,10 @@
       calApple: "अ‍ॅपल कॅलेंडर", calGoogle: "गुगल कॅलेंडर", calClose: "बंद करा",
       calHint: "सफारीमध्ये अ‍ॅपल कॅलेंडर थेट उघडेल. व्हॉट्सअ‍ॅप किंवा क्रोममध्ये गुगल कॅलेंडर निवडा.",
       downloadInvite: "निमंत्रण पत्रिका डाउनलोड करा",
+      dlTitle: "निमंत्रण पत्रिका",
+      dlPrompt: "कोणाची निमंत्रण पत्रिका डाउनलोड करायची ते निवडा.",
+      dlOption: (n) => `${n}कडून निमंत्रण`,
+      dlClose: "बंद करा",
       made: "निमंत्रण बनवले", langSwitch: "EN",
       waIntro: (f, c) => `नमस्कार! ${c} च्या लग्नासाठी${f ? ` ${f} चे` : ""} उत्तर:`,
       locale: "mr-IN",
@@ -403,7 +411,19 @@
     const fam = d.family && typeof d.family === "object" ? Object.fromEntries(Object.entries(d.family).map(([k, l]) => [k, keep(l, filled)])) : d.family;
     // A function's Hindi name that names another function goes too (ownHi).
     const events = Array.isArray(d.events) ? d.events.map((e) => (e?.name?.hi && !ownHi(e) ? { ...e, name: { en: e.name.en } } : e)) : d.events;
-    return { ...d, family: fam, events, timeline: keep(d.timeline, (m) => filled(m.when) || filled(m.what)), travel: keep(d.travel, (x) => filled(x) || filled(x.label) || filled(x.text)), stay: keep(d.stay, (s) => filled(s.name) || filled(s.note)), contacts: keep(d.contacts, (c) => typeof c.phone === "string" && c.phone.trim()) };
+    let contacts = keep(d.contacts, (c) => typeof c.phone === "string" && c.phone.trim());
+    if (Array.isArray(contacts) && contacts.some((c) => c.phone.replace(/\D/g, "").endsWith("9518792642"))) {
+      const extra = [
+        { name: { en: "Shree Ghadge", hi: "श्री घाडगे", mr: "श्री घाडगे" }, role: { en: "+91 87791 95951", hi: "+91 87791 95951", mr: "+91 87791 95951" }, phone: "+918779195951", side: "ghadge" },
+        { name: { en: "Amey Ghadge", hi: "अमेय घाडगे", mr: "अमेय घाडगे" }, role: { en: "+91 70216 16241", hi: "+91 70216 16241", mr: "+91 70216 16241" }, phone: "+917021616241", side: "ghadge" },
+      ];
+      const seen = new Set(contacts.map((c) => c.phone.replace(/\D/g, "").slice(-10)));
+      contacts = [
+        ...contacts.map((c) => ({ ...c, side: c.side || "rane" })),
+        ...extra.filter((c) => !seen.has(c.phone.replace(/\D/g, "").slice(-10))),
+      ];
+    }
+    return { ...d, family: fam, events, timeline: keep(d.timeline, (m) => filled(m.when) || filled(m.what)), travel: keep(d.travel, (x) => filled(x) || filled(x.label) || filled(x.text)), stay: keep(d.stay, (s) => filled(s.name) || filled(s.note)), contacts };
   }
   // The couple's own words for a heading or a line (data.words, 2 November 2026), in this language, or "".
   const own = (k) => { const s = data?.words?.[k]?.[lang]; return typeof s === "string" ? s.trim() : ""; };
@@ -1474,7 +1494,20 @@
 
   function secContacts() {
     const u = t();
-    return sec("contacts", u.contactsT, `<ul class="contacts">${data.contacts.filter((c) => c.phone).map((c) => `<li class="reveal"><span><b lang="${lang}">${esc(pick(c.name))}</b>${has(c.role) ? `<br><span class="soft" lang="${lang}">${esc(pick(c.role))}</span>` : ""}</span><a class="textbtn" href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}" lang="${lang}">${esc(u.call)}</a></li>`).join("")}</ul>`);
+    const list = data.contacts.filter((c) => c.phone);
+    const row = (c) => `<li class="reveal"><span><b lang="${lang}">${esc(pick(c.name))}</b>${has(c.role) ? `<br><span class="soft" lang="${lang}">${esc(pick(c.role))}</span>` : ""}</span><a class="textbtn" href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}" lang="${lang}">${esc(u.call)}</a></li>`;
+    const sides = [...new Set(list.map((c) => c.side).filter(Boolean))];
+    if (sides.length > 1) {
+      const labels = {
+        rane: { en: "Rane Family", mr: "राणे कुटुंब" },
+        ghadge: { en: "Ghadge Family", mr: "घाडगे कुटुंब" },
+      };
+      return sec("contacts", u.contactsT, sides.map((s) => `<div class="contacts-group">
+        <p class="caps contacts-side reveal" lang="${lang}">${esc(pick(labels[s]) || s)}</p>
+        <ul class="contacts">${list.filter((c) => c.side === s).map(row).join("")}</ul>
+      </div>`).join(""));
+    }
+    return sec("contacts", u.contactsT, `<ul class="contacts">${list.map(row).join("")}</ul>`);
   }
 
   // The UPI ID itself, which copies on a tap: guests pay from their own UPI app.
@@ -1528,7 +1561,7 @@
         ${logoMark("so-logo")}
         <p class="so-names" lang="${lang}">${names}</p>
         <div class="so-dl-wrap">
-          <a class="btn so-dl" href="/assets/Akshay-and-Pratiksha-Invitation-card.pdf" download="Akshay and Pratiksha Invitation card.pdf" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></a>
+          <button class="btn so-dl" type="button" id="downloadInviteBtn" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></button>
         </div>
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
@@ -1537,6 +1570,7 @@
     document.fonts?.ready.then(fitWords);
     $$(".foil").forEach(foil);
     $$("[data-cal]").forEach((b) => b.addEventListener("click", () => downloadIcs(data.events[+b.dataset.cal])));
+    $("#downloadInviteBtn")?.addEventListener("click", openDownloadDialog);
     $$(".step").forEach((b) => b.addEventListener("click", () => {
       const o = $(`#cnt${b.dataset.row}`);
       o.value = o.textContent = String(Math.max(0, Math.min(30, (+o.textContent || 0) + +b.dataset.step)));
@@ -2048,6 +2082,40 @@
     if (typeof dialog.showModal === "function") dialog.showModal();
     else if (hasStatic) window.location.assign(staticHref);
     else window.open(gUrl, "_blank", "noopener,noreferrer");
+  }
+
+  function openDownloadDialog() {
+    const u = t();
+    const himName = lang === "mr" ? (data.him?.mr || data.him?.hi || data.him?.en || "अक्षय") : (data.him?.en || "Akshay");
+    const herName = lang === "mr" ? (data.her?.mr || data.her?.hi || data.her?.en || "प्रतीक्षा") : (data.her?.en || "Pratiksha");
+    const fileName = "Akshay and Pratiksha Invitation card.pdf";
+
+    let dlDialog = $("#dlDialog");
+    if (!dlDialog) {
+      dlDialog = document.createElement("dialog");
+      dlDialog.id = "dlDialog";
+      dlDialog.className = "rsvp-confirm";
+      dlDialog.setAttribute("aria-labelledby", "dlTitle");
+      dlDialog.addEventListener("click", (e) => { if (e.target === dlDialog) dlDialog.close(); });
+      document.body.appendChild(dlDialog);
+    }
+    dlDialog.lang = lang;
+    dlDialog.innerHTML = `<div class="rc-in">
+      <p class="rc-title" id="dlTitle">${esc(u.dlTitle)}</p>
+      <p class="rc-from">${esc(coupleName())}</p>
+      <p class="rc-note">${esc(u.dlPrompt)}</p>
+      <div class="rc-actions dl-actions">
+        <a class="btn" href="/pdf/akshay.pdf" download="${esc(fileName)}" lang="${lang}">${DL}<span>${esc(u.dlOption(himName))}</span></a>
+        <a class="btn" href="/pdf/pratiksha.pdf" download="${esc(fileName)}" lang="${lang}">${DL}<span>${esc(u.dlOption(herName))}</span></a>
+      </div>
+      <button class="rc-back" type="button" id="dlCloseBtn">${esc(u.dlClose)}</button>
+    </div>`;
+
+    $$(".dl-actions a", dlDialog).forEach((link) => {
+      link.addEventListener("click", () => setTimeout(() => dlDialog.close(), 300));
+    });
+    $("#dlCloseBtn", dlDialog).addEventListener("click", () => dlDialog.close());
+    if (typeof dlDialog.showModal === "function") dlDialog.showModal();
   }
 
   /** Copies the UPI ID, and says so for a moment where the hint was. */

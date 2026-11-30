@@ -2987,6 +2987,26 @@ audio {
    color: var(--ink-soft);
 }
 
+.contacts-group {
+   margin: 22px auto 0;
+   max-width: 360px;
+}
+
+.contacts-group:first-child {
+   margin-top: 14px;
+}
+
+.contacts-side {
+   margin: 0 0 8px;
+   color: var(--gold-deep);
+   text-align: left;
+   padding-inline-start: 0;
+}
+
+.contacts-group .contacts {
+   margin-top: 0;
+}
+
 /* RSVP */
 .rsvp {
    display: grid;
@@ -3315,6 +3335,23 @@ audio {
    border: 1px solid var(--line);
    text-shadow: none;
    box-shadow: 0 3px 10px rgba(40, 28, 12, 0.1);
+}
+
+.dl-actions {
+   margin-top: 16px;
+   gap: 10px;
+}
+
+.dl-actions .btn {
+   margin-top: 0;
+   width: min(100%, 280px);
+   padding: 12px 20px;
+   text-align: center;
+   line-height: 1.25;
+}
+
+.dl-actions .btn svg {
+   flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
