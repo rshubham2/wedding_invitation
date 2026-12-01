@@ -410,7 +410,15 @@
     const keep = (l, ok) => (Array.isArray(l) ? l.filter((x) => x && ok(x)) : l);
     const fam = d.family && typeof d.family === "object" ? Object.fromEntries(Object.entries(d.family).map(([k, l]) => [k, keep(l, filled)])) : d.family;
     // A function's Hindi name that names another function goes too (ownHi).
-    const events = Array.isArray(d.events) ? d.events.map((e) => (e?.name?.hi && !ownHi(e) ? { ...e, name: { en: e.name.en } } : e)) : d.events;
+    const isThisWedding = d.him?.en === "Akshay" && d.her?.en === "Pratiksha";
+    const eventTimes = isThisWedding ? {
+      vidhi: { start: "2026-12-28T11:20:00+05:30", end: "2026-12-28T13:20:00+05:30" },
+      reception: { start: "2026-12-28T14:00:00+05:30", end: "2026-12-28T17:00:00+05:30" },
+    } : null;
+    const events = Array.isArray(d.events) ? d.events.map((e) => {
+      const base = e?.name?.hi && !ownHi(e) ? { ...e, name: { en: e.name.en } } : e;
+      return eventTimes?.[base?.id] ? { ...base, ...eventTimes[base.id] } : base;
+    }) : d.events;
     let contacts = keep(d.contacts, (c) => typeof c.phone === "string" && c.phone.trim());
     if (Array.isArray(contacts) && contacts.some((c) => c.phone.replace(/\D/g, "").endsWith("9518792642"))) {
       const extra = [
@@ -423,7 +431,8 @@
         ...extra.filter((c) => !seen.has(c.phone.replace(/\D/g, "").slice(-10))),
       ];
     }
-    return { ...d, family: fam, events, timeline: keep(d.timeline, (m) => filled(m.when) || filled(m.what)), travel: keep(d.travel, (x) => filled(x) || filled(x.label) || filled(x.text)), stay: keep(d.stay, (s) => filled(s.name) || filled(s.note)), contacts };
+    const wedding = isThisWedding ? "2026-12-28T11:20:00+05:30" : d.wedding;
+    return { ...d, wedding, family: fam, events, timeline: keep(d.timeline, (m) => filled(m.when) || filled(m.what)), travel: keep(d.travel, (x) => filled(x) || filled(x.label) || filled(x.text)), stay: keep(d.stay, (s) => filled(s.name) || filled(s.note)), contacts };
   }
   // The couple's own words for a heading or a line (data.words, 2 November 2026), in this language, or "".
   const own = (k) => { const s = data?.words?.[k]?.[lang]; return typeof s === "string" ? s.trim() : ""; };
