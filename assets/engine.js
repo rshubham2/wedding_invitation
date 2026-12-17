@@ -238,7 +238,7 @@
 
   const ORN = `<svg class="orn" viewBox="0 0 150 14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><path d="M6 7h50M94 7h50"/><path d="M75 1.6 80.4 7 75 12.4 69.6 7Z"/><path d="M56 7c3-3.4 6-3.4 8 0-2 3.4-5 3.4-8 0ZM94 7c-3-3.4-6-3.4-8 0 2 3.4 5 3.4 8 0Z"/></g><circle cx="75" cy="7" r="1.5" fill="currentColor"/><circle cx="3" cy="7" r="1" fill="currentColor"/><circle cx="147" cy="7" r="1" fill="currentColor"/></svg>`;
   const WA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.1 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.3Z"/></svg>`;
-  const CHEVRON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
+  const CHEVRON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ch-1" d="M6 6.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="ch-2" d="M6 12.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const PLAY = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
   const PAUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>`;
   const DL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -944,7 +944,7 @@
   async function loadLayout(name) {
     const id = String(name).replace(/[^a-z0-9-]/gi, "");
     const css = document.createElement("link");
-    css.rel = "stylesheet"; css.href = `${ROOT}layouts/${id}.css?v=24`;
+    css.rel = "stylesheet"; css.href = `${ROOT}layouts/${id}.css?v=25`;
     document.head.appendChild(css);
     if (id === "keepsake") await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/names-hand.js?v=10`; s.onload = s.onerror = ok; document.head.appendChild(s); });
     await new Promise((ok) => { const s = document.createElement("script"); s.src = `${ROOT}layouts/${id}.js?v=14`; s.onload = s.onerror = ok; document.head.appendChild(s); });

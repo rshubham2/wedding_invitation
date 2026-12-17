@@ -1234,14 +1234,31 @@ body.dark .hw-name {
 }
 
 .down svg {
-   width: 22px;
-   height: 22px;
-   animation: bob 2.4s ease-in-out infinite;
+   width: 24px;
+   height: 24px;
+   animation: bob 2s ease-in-out infinite;
+}
+
+.down svg .ch-1 {
+   animation: ch-pulse 2s ease-in-out infinite;
+}
+
+.down svg .ch-2 {
+   animation: ch-pulse 2s ease-in-out 0.25s infinite;
 }
 
 @keyframes bob {
    50% {
       translate: 0 4px;
+   }
+}
+
+@keyframes ch-pulse {
+   0%, 100% {
+      opacity: 0.55;
+   }
+   50% {
+      opacity: 1;
    }
 }
 
@@ -1364,7 +1381,8 @@ body.dark .hw-name {
       animation: none;
    }
 
-   .down svg {
+   .down svg,
+   .down svg path {
       animation: none;
    }
 }
