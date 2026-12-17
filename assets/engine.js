@@ -80,6 +80,9 @@
       dlPrompt: "Choose whose invitation you'd like to download.",
       dlOption: (n) => `${n}'s Invitation`,
       dlClose: "Close",
+      designedBy: (a, b) => `Designed with love by ${a} and ${b}`,
+      designerRuthvij: "Ruthvij Rane",
+      designerShubham: "Shubham Rane",
       made: "Invite made with", langSwitch: "म",
       waIntro: (f, c) => `Namaste! RSVP${f ? ` from ${theFam(f)}` : ""} for ${c}'s wedding:`,
       locale: "en-IN",
@@ -133,6 +136,9 @@
       dlPrompt: "कोणाची निमंत्रण पत्रिका डाउनलोड करायची ते निवडा.",
       dlOption: (n) => `${n}कडून निमंत्रण`,
       dlClose: "बंद करा",
+      designedBy: (a, b) => `प्रेमाने डिझाइन — ${a} आणि ${b}`,
+      designerRuthvij: "ऋत्विज राणे",
+      designerShubham: "शुभम राणे",
       made: "निमंत्रण बनवले", langSwitch: "EN",
       waIntro: (f, c) => `नमस्कार! ${c} च्या लग्नासाठी${f ? ` ${f} चे` : ""} उत्तर:`,
       locale: "mr-IN",
@@ -1563,6 +1569,8 @@
     // A site preview that shows only the first screen (?top, the home page's designs) draws just the
     // first two sections, so the photos and paintings further down aren't fetched for it.
     const shown = params.has("top") ? due.slice(0, 2) : due;
+    const ruthvijLink = `<a href="tel:+919619509972" aria-label="${esc(`${u.call} ${u.designerRuthvij}`)}">${esc(u.designerRuthvij)}</a>`;
+    const shubhamLink = `<a href="tel:+918655550598" aria-label="${esc(`${u.call} ${u.designerShubham}`)}">${esc(u.designerShubham)}</a>`;
     $("#paper").innerHTML = shown.map((s) => s.html()).join("") + `
       <footer class="signoff">
         <div class="sec-orn">${divider()}</div>
@@ -1572,6 +1580,7 @@
         <div class="so-dl-wrap">
           <button class="btn so-dl" type="button" id="downloadInviteBtn" lang="${lang}">${DL}<span>${esc(u.downloadInvite)}</span></button>
         </div>
+        <p class="made-by" lang="${lang}">${u.designedBy(shubhamLink, ruthvijLink)}</p>
       </footer>`;
     document.documentElement.style.setProperty("--arch", `url("${archMask()}")`);
     drawArch();

@@ -3443,6 +3443,31 @@ audio {
    color: var(--ink);
 }
 
+.made-by {
+   margin: 34px auto 0;
+   max-width: 34ch;
+   font: 400 14px/1.5 var(--serif);
+   color: var(--ink-soft);
+   letter-spacing: 0.04em;
+}
+
+.made-by:is(:lang(hi), :lang(mr)) {
+   font: 400 14px/1.6 var(--deva);
+}
+
+.made-by a {
+   color: var(--gold-deep);
+   font-weight: 600;
+   text-decoration: underline;
+   text-decoration-color: color-mix(in srgb, var(--gold) 55%, transparent);
+   text-underline-offset: 3px;
+   text-decoration-thickness: 1px;
+}
+
+.made-by a:hover {
+   color: var(--ink);
+}
+
 /* Controls */
 .controls {
    position: fixed;
